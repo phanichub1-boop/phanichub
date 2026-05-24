@@ -455,20 +455,13 @@
     async function handleGoogleResponse(response) {
         try {
             const credential = response.credential;
-            // Decode JWT to get user info
-            const base64 = credential.split('.')[1];
-            const json = atob(base64.replace(/-/g, '+').replace(/_/g, '/'));
-            const payload = JSON.parse(json);
+            if (!credential) {
+                throw new Error('Google credential not received.');
+            }
 
             const data = await api('/auth/google', {
                 method: 'POST',
-                body: JSON.stringify({
-                    googleId: payload.sub,
-                    email: payload.email,
-                    firstName: payload.given_name || payload.name?.split(' ')[0] || '',
-                    lastName: payload.family_name || payload.name?.split(' ').slice(1).join(' ') || '',
-                    picture: payload.picture
-                })
+                body: JSON.stringify({ credential })
             });
 
             setAuth(data.user, data.token);
@@ -1404,28 +1397,43 @@ function initReviewExpand() {
     document.querySelectorAll('.review-carousel-text').forEach(p => {
         const fullText = p.textContent.trim();
 
-        if (fullText.length <= MAX_LENGTH) return; // short enough, no truncation needed
+        if (fullText.length <= MAX_LENGTH) return;
 
         const shortened = fullText.slice(0, MAX_LENGTH).trimEnd() + '…';
 
-        p.textContent = shortened;
-        p.dataset.full = fullText;
-        p.dataset.short = shortened;
-        p.dataset.expanded = 'false';
+        const textSpan = document.createElement('span');
+        textSpan.className = 'review-text-content';
+        textSpan.textContent = shortened;
 
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'review-read-more';
+        btn.setAttribute('aria-expanded', 'false');
         btn.textContent = 'Read more';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'review-text-wrapper';
+        wrapper.append(textSpan, btn);
+
+        p.textContent = '';
+        p.appendChild(wrapper);
+        p.classList.remove('expanded');
 
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const isExpanded = p.dataset.expanded === 'true';
-            p.textContent = isExpanded ? p.dataset.short : p.dataset.full;
-            p.dataset.expanded = isExpanded ? 'false' : 'true';
-            btn.textContent = isExpanded ? 'Read more' : 'Read less';
-            p.appendChild(btn); // re-attach button after textContent change
-        });
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
 
-        p.appendChild(btn);
+            if (isExpanded) {
+                textSpan.textContent = shortened;
+                p.classList.remove('expanded');
+                btn.textContent = 'Read more';
+                btn.setAttribute('aria-expanded', 'false');
+            } else {
+                textSpan.textContent = fullText;
+                p.classList.add('expanded');
+                btn.textContent = 'Read less';
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
     });
 }

@@ -2,11 +2,13 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const https = require('https');
 const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '1032022260073-1vbo2g6lgqpe3qtmj6n9f1ekr9pqv0fe.apps.googleusercontent.com';
 
 // Middleware
 app.use(cors());
@@ -25,6 +27,33 @@ const pool = mysql.createPool({
 
 // JWT Secret
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-this-in-production';
+
+async function verifyGoogleToken(idToken) {
+    const tokenInfoUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`;
+
+    return new Promise((resolve, reject) => {
+        https.get(tokenInfoUrl, (res) => {
+            let data = '';
+            res.on('data', (chunk) => {
+                data += chunk;
+            });
+            res.on('end', () => {
+                if (res.statusCode !== 200) {
+                    return reject(new Error(`Google token verification failed with status ${res.statusCode}`));
+                }
+
+                try {
+                    const payload = JSON.parse(data);
+                    resolve(payload);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }).on('error', (error) => {
+            reject(error);
+        });
+    });
+}
 
 // Middleware to verify JWT token
 const authenticateToken = async (req, res, next) => {
@@ -274,11 +303,29 @@ app.post('/api/auth/login', async (req, res) => {
 // Google Auth
 app.post('/api/auth/google', async (req, res) => {
     try {
-        const { googleId, email, firstName, lastName, picture } = req.body;
+        const { credential } = req.body;
 
-        if (!googleId || !email) {
-            return res.status(400).json({ message: 'Google ID and email are required.' });
+        if (!credential) {
+            return res.status(400).json({ message: 'Google credential token is required.' });
         }
+
+        const payload = await verifyGoogleToken(credential);
+        const audMatches = payload && (payload.aud === GOOGLE_CLIENT_ID || (Array.isArray(payload.aud) && payload.aud.includes(GOOGLE_CLIENT_ID)));
+        const emailVerified = payload && (payload.email_verified === 'true' || payload.email_verified === true || payload.email_verified === '1' || payload.email_verified === 1);
+
+        if (!audMatches) {
+            return res.status(400).json({ message: 'Invalid Google credential.' });
+        }
+
+        if (!emailVerified) {
+            return res.status(400).json({ message: 'Google email is not verified.' });
+        }
+
+        const googleId = payload.sub;
+        const email = payload.email;
+        const firstName = payload.given_name || payload.name?.split(' ')[0] || '';
+        const lastName = payload.family_name || payload.name?.split(' ').slice(1).join(' ') || '';
+        const picture = payload.picture || null;
 
         const connection = await pool.getConnection();
 
@@ -345,7 +392,8 @@ app.post('/api/auth/google', async (req, res) => {
         });
     } catch (error) {
         console.error('Google auth error:', error);
-        res.status(500).json({ message: 'Server error during Google authentication.' });
+        const message = error.message?.includes('Google token verification failed') ? 'Invalid Google credential.' : 'Server error during Google authentication.';
+        res.status(500).json({ message });
     }
 });
 
