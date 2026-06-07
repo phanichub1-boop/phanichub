@@ -14,16 +14,174 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '1032022260073-1vbo2g6l
 app.use(cors());
 app.use(express.json());
 
-// MySQL Connection Pool
-const pool = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'phanichub',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-});
+// Database selection (mysql or sqlite)
+const DB_TYPE = process.env.DB_TYPE || 'mysql';
+
+let pool = null;
+let sqliteDb = null;
+
+if (DB_TYPE === 'mysql') {
+    // MySQL Connection Pool
+    pool = mysql.createPool({
+        host: process.env.DB_HOST || 'localhost',
+        user: process.env.DB_USER || 'root',
+        password: process.env.DB_PASSWORD || '',
+        database: process.env.DB_NAME || 'phanichub',
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0
+    });
+} else if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+    // no-op: we'll use a simple JSON file DB for `local` mode
+}
+
+const fs = require('fs');
+const path = require('path');
+const LOCAL_DB_FILE = process.env.LOCAL_DB_FILE || path.join(__dirname, 'localdb.json');
+const XLSX = require('xlsx');
+const EXCEL_DB_FILE = process.env.EXCEL_DB_FILE || path.join(__dirname, 'localdb.xlsx');
+
+function readLocalDB() {
+    try {
+        if (DB_TYPE === 'excel') {
+            // read from Excel file
+            if (!fs.existsSync(EXCEL_DB_FILE)) {
+                const init = { users: [] };
+                writeExcelDB(init);
+                return init;
+            }
+            return readExcelDB();
+        }
+
+        if (!fs.existsSync(LOCAL_DB_FILE)) {
+            const init = { users: [], cart_items: [], orders: [], order_items: [] };
+            fs.writeFileSync(LOCAL_DB_FILE, JSON.stringify(init, null, 2));
+            return init;
+        }
+        const raw = fs.readFileSync(LOCAL_DB_FILE, 'utf8');
+        return JSON.parse(raw || '{}');
+    } catch (err) {
+        console.error('Failed to read local DB:', err);
+        return { users: [], cart_items: [], orders: [], order_items: [] };
+    }
+}
+
+function writeLocalDB(db) {
+    if (DB_TYPE === 'excel') {
+        // write users only (other collections are not used in excel mode)
+        writeExcelDB({ users: db.users || [] });
+        return;
+    }
+    fs.writeFileSync(LOCAL_DB_FILE, JSON.stringify(db, null, 2));
+}
+
+function readExcelDB() {
+    try {
+        const wb = XLSX.readFile(EXCEL_DB_FILE);
+        const usersSheet = wb.Sheets['users'];
+        let users = [];
+        if (usersSheet) {
+            users = XLSX.utils.sheet_to_json(usersSheet, { defval: null });
+            // normalize booleans and ids
+            users = users.map(u => ({
+                id: typeof u.id === 'number' ? u.id : parseInt(u.id) || null,
+                first_name: u.first_name || u.firstName || u.first_name || '',
+                last_name: u.last_name || u.lastName || '',
+                email: u.email || '',
+                password_hash: u.password_hash || u.passwordHash || null,
+                google_id: u.google_id || u.googleId || null,
+                phone: u.phone || null,
+                auth_method: u.auth_method || u.authMethod || 'local',
+                created_at: u.created_at || u.createdAt || null,
+                updated_at: u.updated_at || u.updatedAt || null,
+                last_login: u.last_login || u.lastLogin || null,
+                is_active: (u.is_active === true || u.is_active === 'true' || u.is_active === 1 || u.is_active === '1') ? true : false
+            }));
+        }
+        return { users, cart_items: [], orders: [], order_items: [] };
+    } catch (err) {
+        console.error('Failed to read Excel DB:', err);
+        return { users: [], cart_items: [], orders: [], order_items: [] };
+    }
+}
+
+function writeExcelDB(db) {
+    try {
+        const wb = XLSX.utils.book_new();
+        const users = db.users || [];
+        const usersSheet = XLSX.utils.json_to_sheet(users);
+        XLSX.utils.book_append_sheet(wb, usersSheet, 'users');
+        XLSX.writeFile(wb, EXCEL_DB_FILE);
+    } catch (err) {
+        console.error('Failed to write Excel DB:', err);
+    }
+}
+
+// Helper to get a connection-like object with a query method for MySQL only
+async function getDBConnection() {
+    return await pool.getConnection();
+}
+
+// User helper functions for local mode
+function findLocalUserByEmail(email) {
+    const db = readLocalDB();
+    return db.users.find(u => u.email === email);
+}
+
+function findLocalUserByGoogleId(googleId) {
+    const db = readLocalDB();
+    return db.users.find(u => u.google_id === googleId);
+}
+
+function createLocalUser({ firstName, lastName, email, passwordHash, phone, auth_method = 'local', google_id = null }) {
+    const db = readLocalDB();
+    const id = (db.users.reduce((m, u) => Math.max(m, u.id || 0), 0) || 0) + 1;
+    const user = {
+        id,
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        password_hash: passwordHash || null,
+        google_id: google_id || null,
+        phone: phone || null,
+        auth_method: auth_method,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        last_login: null,
+        is_active: true
+    };
+    db.users.push(user);
+    writeLocalDB(db);
+    return user;
+}
+
+function updateLocalUserLastLogin(id) {
+    const db = readLocalDB();
+    const u = db.users.find(x => x.id === id);
+    if (u) {
+        u.last_login = new Date().toISOString();
+        u.updated_at = new Date().toISOString();
+        writeLocalDB(db);
+    }
+}
+
+function updateLocalUserLinkGoogle(userId, googleId) {
+    const db = readLocalDB();
+    const u = db.users.find(x => x.id === userId);
+    if (u) {
+        u.google_id = googleId;
+        u.auth_method = 'google';
+        u.updated_at = new Date().toISOString();
+        writeLocalDB(db);
+        return u;
+    }
+    return null;
+}
+
+function getLocalUserById(id) {
+    const db = readLocalDB();
+    return db.users.find(u => u.id === id);
+}
 
 // JWT Secret
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-this-in-production';
@@ -78,70 +236,133 @@ const authenticateToken = async (req, res, next) => {
 // ============================================
 app.get('/api/setup', async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
 
-        // Users table
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                first_name VARCHAR(100) NOT NULL,
-                last_name VARCHAR(100) NOT NULL,
-                email VARCHAR(255) UNIQUE NOT NULL,
-                password_hash VARCHAR(255),
-                google_id VARCHAR(255) UNIQUE,
-                phone VARCHAR(20),
-                auth_method ENUM('local', 'google') DEFAULT 'local',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                last_login TIMESTAMP NULL,
-                is_active BOOLEAN DEFAULT TRUE
-            )
-        `);
+        if (DB_TYPE === 'sqlite') {
+            // SQLite-friendly table definitions
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    first_name TEXT NOT NULL,
+                    last_name TEXT NOT NULL,
+                    email TEXT UNIQUE NOT NULL,
+                    password_hash TEXT,
+                    google_id TEXT UNIQUE,
+                    phone TEXT,
+                    auth_method TEXT DEFAULT 'local',
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    last_login DATETIME,
+                    is_active INTEGER DEFAULT 1
+                )
+            `);
 
-        // Cart items table
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS cart_items (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                user_id INT NOT NULL,
-                course_key VARCHAR(100) NOT NULL,
-                course_name VARCHAR(255) NOT NULL,
-                price_type ENUM('physical', 'online') NOT NULL,
-                price_amount DECIMAL(10,2) NOT NULL,
-                quantity INT DEFAULT 1,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-                UNIQUE KEY unique_cart_item (user_id, course_key, price_type)
-            )
-        `);
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS cart_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    course_key TEXT NOT NULL,
+                    course_name TEXT NOT NULL,
+                    price_type TEXT NOT NULL,
+                    price_amount REAL NOT NULL,
+                    quantity INTEGER DEFAULT 1,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id),
+                    UNIQUE (user_id, course_key, price_type)
+                )
+            `);
 
-        // Course orders table
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS orders (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                user_id INT NOT NULL,
-                total_amount DECIMAL(10,2) NOT NULL,
-                status ENUM('pending', 'paid', 'cancelled') DEFAULT 'pending',
-                payment_method VARCHAR(50),
-                payment_reference VARCHAR(255),
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            )
-        `);
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS orders (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    total_amount REAL NOT NULL,
+                    status TEXT DEFAULT 'pending',
+                    payment_method TEXT,
+                    payment_reference TEXT,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id)
+                )
+            `);
 
-        // Order items table
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS order_items (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                order_id INT NOT NULL,
-                course_key VARCHAR(100) NOT NULL,
-                course_name VARCHAR(255) NOT NULL,
-                price_type ENUM('physical', 'online') NOT NULL,
-                price_amount DECIMAL(10,2) NOT NULL,
-                quantity INT DEFAULT 1,
-                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
-            )
-        `);
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS order_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    order_id INTEGER NOT NULL,
+                    course_key TEXT NOT NULL,
+                    course_name TEXT NOT NULL,
+                    price_type TEXT NOT NULL,
+                    price_amount REAL NOT NULL,
+                    quantity INTEGER DEFAULT 1,
+                    FOREIGN KEY (order_id) REFERENCES orders(id)
+                )
+            `);
+        } else {
+            // MySQL table definitions
+            // Users table
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS users (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    first_name VARCHAR(100) NOT NULL,
+                    last_name VARCHAR(100) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    password_hash VARCHAR(255),
+                    google_id VARCHAR(255) UNIQUE,
+                    phone VARCHAR(20),
+                    auth_method ENUM('local', 'google') DEFAULT 'local',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    last_login TIMESTAMP NULL,
+                    is_active BOOLEAN DEFAULT TRUE
+                )
+            `);
+
+            // Cart items table
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS cart_items (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL,
+                    course_key VARCHAR(100) NOT NULL,
+                    course_name VARCHAR(255) NOT NULL,
+                    price_type ENUM('physical', 'online') NOT NULL,
+                    price_amount DECIMAL(10,2) NOT NULL,
+                    quantity INT DEFAULT 1,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                    UNIQUE KEY unique_cart_item (user_id, course_key, price_type)
+                )
+            `);
+
+            // Course orders table
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS orders (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL,
+                    total_amount DECIMAL(10,2) NOT NULL,
+                    status ENUM('pending', 'paid', 'cancelled') DEFAULT 'pending',
+                    payment_method VARCHAR(50),
+                    payment_reference VARCHAR(255),
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                )
+            `);
+
+            // Order items table
+            await connection.query(`
+                CREATE TABLE IF NOT EXISTS order_items (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    order_id INT NOT NULL,
+                    course_key VARCHAR(100) NOT NULL,
+                    course_name VARCHAR(255) NOT NULL,
+                    price_type ENUM('physical', 'online') NOT NULL,
+                    price_amount DECIMAL(10,2) NOT NULL,
+                    quantity INT DEFAULT 1,
+                    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+                )
+            `);
+        }
 
         connection.release();
 
@@ -179,7 +400,27 @@ app.post('/api/auth/register', async (req, res) => {
             return res.status(400).json({ message: 'Password must be at least 6 characters.' });
         }
 
-        const connection = await pool.getConnection();
+        if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+            // Check existing locally
+            const existing = findLocalUserByEmail(email);
+            if (existing) return res.status(409).json({ message: 'Email already registered.' });
+
+            const salt = await bcrypt.genSalt(10);
+            const passwordHash = await bcrypt.hash(password, salt);
+
+            const user = createLocalUser({ firstName, lastName, email, passwordHash, phone, auth_method: 'local' });
+
+            const token = jwt.sign(
+                { userId: user.id, email, firstName },
+                JWT_SECRET,
+                { expiresIn: '7d' }
+            );
+
+            return res.status(201).json({ success: true, message: 'Registration successful.', token, user: { id: user.id, firstName, lastName, email, phone: phone || null } });
+        }
+
+        // MySQL flow
+        const connection = await getDBConnection();
 
         // Check if email exists
         const [existingUsers] = await connection.query(
@@ -238,7 +479,24 @@ app.post('/api/auth/login', async (req, res) => {
             return res.status(400).json({ message: 'Email and password are required.' });
         }
 
-        const connection = await pool.getConnection();
+        if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+            const user = findLocalUserByEmail(email);
+            if (!user) return res.status(401).json({ message: 'Invalid email or password.' });
+            if (!user.is_active) return res.status(403).json({ message: 'Account is deactivated.' });
+
+            if (user.auth_method === 'local') {
+                const isValidPassword = await bcrypt.compare(password, user.password_hash || '');
+                if (!isValidPassword) return res.status(401).json({ message: 'Invalid email or password.' });
+            }
+
+            updateLocalUserLastLogin(user.id);
+
+            const token = jwt.sign({ userId: user.id, email: user.email, firstName: user.first_name }, JWT_SECRET, { expiresIn: '7d' });
+
+            return res.json({ success: true, message: 'Login successful.', token, user: { id: user.id, firstName: user.first_name, lastName: user.last_name, email: user.email, phone: user.phone } });
+        }
+
+        const connection = await getDBConnection();
 
         // Find user
         const [users] = await connection.query(
@@ -327,7 +585,28 @@ app.post('/api/auth/google', async (req, res) => {
         const lastName = payload.family_name || payload.name?.split(' ').slice(1).join(' ') || '';
         const picture = payload.picture || null;
 
-        const connection = await pool.getConnection();
+        if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+            let user = findLocalUserByGoogleId(googleId);
+            let isNewUser = false;
+
+            if (user) {
+                updateLocalUserLastLogin(user.id);
+            } else {
+                const localByEmail = findLocalUserByEmail(email);
+                if (localByEmail) {
+                    updateLocalUserLinkGoogle(localByEmail.id, googleId);
+                    user = getLocalUserById(localByEmail.id);
+                } else {
+                    user = createLocalUser({ firstName, lastName, email, passwordHash: null, phone: null, auth_method: 'google', google_id: googleId });
+                    isNewUser = true;
+                }
+            }
+
+            const token = jwt.sign({ userId: user.id, email: user.email, firstName: user.first_name }, JWT_SECRET, { expiresIn: '7d' });
+            return res.status(isNewUser ? 201 : 200).json({ success: true, message: isNewUser ? 'Account created with Google.' : 'Google login successful.', token, user: { id: user.id, firstName: user.first_name, lastName: user.last_name, email: user.email, phone: user.phone } });
+        }
+
+        const connection = await getDBConnection();
 
         // Check if user exists by google_id
         let [users] = await connection.query(
@@ -400,7 +679,13 @@ app.post('/api/auth/google', async (req, res) => {
 // Get Profile
 app.get('/api/auth/profile', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+            const user = getLocalUserById(req.user.userId);
+            if (!user) return res.status(404).json({ message: 'User not found.' });
+            return res.json({ success: true, user: { id: user.id, firstName: user.first_name, lastName: user.last_name, email: user.email, phone: user.phone, authMethod: user.auth_method, createdAt: user.created_at, lastLogin: user.last_login } });
+        }
+
+        const connection = await getDBConnection();
         const [users] = await connection.query(
             'SELECT id, first_name, last_name, email, phone, auth_method, created_at, last_login FROM users WHERE id = ?',
             [req.user.userId]
@@ -435,7 +720,19 @@ app.get('/api/auth/profile', authenticateToken, async (req, res) => {
 app.put('/api/auth/profile', authenticateToken, async (req, res) => {
     try {
         const { firstName, lastName, phone } = req.body;
-        const connection = await pool.getConnection();
+        if (DB_TYPE === 'local' || DB_TYPE === 'excel') {
+            const db = readLocalDB();
+            const u = db.users.find(x => x.id === req.user.userId);
+            if (!u) return res.status(404).json({ message: 'User not found.' });
+            u.first_name = firstName;
+            u.last_name = lastName;
+            u.phone = phone;
+            u.updated_at = new Date().toISOString();
+            writeLocalDB(db);
+            return res.json({ success: true, message: 'Profile updated successfully.' });
+        }
+
+        const connection = await getDBConnection();
 
         await connection.query(
             'UPDATE users SET first_name = ?, last_name = ?, phone = ? WHERE id = ?',
@@ -457,7 +754,7 @@ app.put('/api/auth/profile', authenticateToken, async (req, res) => {
 // Get cart
 app.get('/api/cart', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         const [items] = await connection.query(
             'SELECT id, course_key, course_name, price_type, price_amount, quantity FROM cart_items WHERE user_id = ? ORDER BY created_at DESC',
             [req.user.userId]
@@ -482,7 +779,7 @@ app.post('/api/cart', authenticateToken, async (req, res) => {
             return res.status(400).json({ message: 'All cart fields are required.' });
         }
 
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
 
         // Check if item already exists
         const [existing] = await connection.query(
@@ -516,7 +813,7 @@ app.post('/api/cart', authenticateToken, async (req, res) => {
 app.put('/api/cart/:id', authenticateToken, async (req, res) => {
     try {
         const { quantity } = req.body;
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
 
         if (quantity <= 0) {
             await connection.query('DELETE FROM cart_items WHERE id = ? AND user_id = ?', [req.params.id, req.user.userId]);
@@ -538,7 +835,7 @@ app.put('/api/cart/:id', authenticateToken, async (req, res) => {
 // Remove from cart
 app.delete('/api/cart/:id', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         await connection.query('DELETE FROM cart_items WHERE id = ? AND user_id = ?', [req.params.id, req.user.userId]);
         connection.release();
         res.json({ success: true, message: 'Item removed from cart.' });
@@ -551,7 +848,7 @@ app.delete('/api/cart/:id', authenticateToken, async (req, res) => {
 // Clear cart
 app.delete('/api/cart', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         await connection.query('DELETE FROM cart_items WHERE user_id = ?', [req.user.userId]);
         connection.release();
         res.json({ success: true, message: 'Cart cleared.' });
@@ -570,8 +867,12 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
     try {
         const { paymentMethod, paymentReference, items } = req.body;
 
-        const connection = await pool.getConnection();
-        await connection.beginTransaction();
+        const connection = await getDBConnection();
+        if (DB_TYPE === 'sqlite') {
+            await connection.query('BEGIN');
+        } else {
+            await connection.beginTransaction();
+        }
 
         try {
             const totalAmount = items.reduce((sum, item) => sum + (item.priceAmount * item.quantity), 0);
@@ -592,7 +893,11 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
                 );
             }
 
-            await connection.commit();
+            if (DB_TYPE === 'sqlite') {
+                await connection.query('COMMIT');
+            } else {
+                await connection.commit();
+            }
             connection.release();
 
             res.status(201).json({
@@ -602,7 +907,11 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
                 totalAmount: totalAmount.toFixed(2)
             });
         } catch (err) {
-            await connection.rollback();
+            if (DB_TYPE === 'sqlite') {
+                await connection.query('ROLLBACK');
+            } else {
+                await connection.rollback();
+            }
             throw err;
         }
     } catch (error) {
@@ -614,7 +923,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
 // Get user orders
 app.get('/api/orders', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         const [orders] = await connection.query(
             `SELECT o.id, o.total_amount, o.status, o.payment_method, o.created_at,
                     oi.course_name, oi.price_type, oi.price_amount, oi.quantity
@@ -639,7 +948,7 @@ app.get('/api/orders', authenticateToken, async (req, res) => {
 // Get all users (admin only - simplified)
 app.get('/api/users', authenticateToken, async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         const [users] = await connection.query(
             'SELECT id, first_name, last_name, email, phone, auth_method, created_at, last_login, is_active FROM users ORDER BY created_at DESC'
         );
@@ -654,7 +963,7 @@ app.get('/api/users', authenticateToken, async (req, res) => {
 // Health check
 app.get('/api/health', async (req, res) => {
     try {
-        const connection = await pool.getConnection();
+        const connection = await getDBConnection();
         await connection.query('SELECT 1');
         connection.release();
         res.json({ status: 'OK', database: 'Connected', timestamp: new Date().toISOString() });

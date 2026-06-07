@@ -562,8 +562,11 @@
                 e.stopPropagation();
                 const course = btn.dataset.course;
                 const name = btn.dataset.name;
-                const physical = parseInt(btn.dataset.physical);
-                const online = parseInt(btn.dataset.online);
+                const courseCard = document.querySelector(`.course-card[data-course="${course}"]`);
+                const physicalPriceAttr = courseCard?.querySelector('.price-physical')?.dataset.price;
+                const onlinePriceAttr = courseCard?.querySelector('.price-online')?.dataset.price;
+                const physical = physicalPriceAttr ? parseInt(physicalPriceAttr, 10) : parseInt(btn.dataset.physical, 10);
+                const online = onlinePriceAttr ? parseInt(onlinePriceAttr, 10) : parseInt(btn.dataset.online, 10);
 
                 // Add physical by default, or show modal to choose
                 addToCart(course, name, 'physical', physical);
@@ -936,8 +939,8 @@
             description: 'Learn user interface and experience design using Figma, prototyping techniques, wireframing, user research, design systems, and accessibility standards. Build portfolio-worthy case studies.',
             video: '',
             duration: '2 Months',
-            physical: 100000,
-            online: 60000
+            physical: 200000,
+            online: 100000
         },
         'ai-mastery': {
             name: 'AI Mastery',
@@ -968,8 +971,8 @@
             description: 'Master social media strategy, content creation, paid advertising, analytics, community management, and platform-specific tactics for Instagram, Facebook, TikTok, LinkedIn, and X.',
             video: '',
             duration: '2 Months',
-            physical: 50000,
-            online: 30000
+            physical: 80000,
+            online: 50000
         },
         'web-design-nocode': {
             name: 'Web Design (No Coding)',
@@ -994,6 +997,22 @@
             duration: '6 Months',
             physical: 250000,
             online: 150000
+        },
+        'mobile-app-dev': {
+            name: 'Mobile App Development',
+            description: 'Learn to build cross-platform mobile applications using React Native. From concept to deployment.',
+            video: '',
+            duration: '6 Months',
+            physical: 450000,
+            online: 250000
+        },
+        'content-creation': {
+            name: 'Content Creation',
+            description: 'Learn the art of creating compelling content for digital platforms. From writing to video production.',
+            video: '',
+            duration: '6 Months',
+            physical: 100000,
+            online: 60000
         }
     };
 
@@ -1002,7 +1021,18 @@
         const data = courseData[courseKey];
         if (!modal || !data) return;
 
-        state.currentCourse = { key: courseKey, ...data };
+        const courseCard = document.querySelector(`.course-card[data-course="${courseKey}"]`);
+        const physicalPriceAttr = courseCard?.querySelector('.price-physical')?.dataset.price;
+        const onlinePriceAttr = courseCard?.querySelector('.price-online')?.dataset.price;
+        const physicalPrice = physicalPriceAttr ? parseInt(physicalPriceAttr, 10) : data.physical;
+        const onlinePrice = onlinePriceAttr ? parseInt(onlinePriceAttr, 10) : data.online;
+
+        state.currentCourse = {
+            key: courseKey,
+            ...data,
+            physical: physicalPrice,
+            online: onlinePrice
+        };
 
         document.getElementById('modalTitle').textContent = data.name;
         document.getElementById('modalDescription').textContent = data.description;
@@ -1010,10 +1040,10 @@
 
         const physicalEl = document.getElementById('modalPricePhysical');
         const onlineEl = document.getElementById('modalPriceOnline');
-        physicalEl.textContent = `₦${data.physical.toLocaleString()}`;
-        physicalEl.dataset.raw = data.physical;
-        onlineEl.textContent = `₦${data.online.toLocaleString()}`;
-        onlineEl.dataset.raw = data.online;
+        physicalEl.textContent = `₦${physicalPrice.toLocaleString()}`;
+        physicalEl.dataset.raw = physicalPrice;
+        onlineEl.textContent = `₦${onlinePrice.toLocaleString()}`;
+        onlineEl.dataset.raw = onlinePrice;
 
         modal.classList.add('active');
         modal.setAttribute('aria-hidden', 'false');
@@ -1125,6 +1155,74 @@
             });
         }
     });
+}
+
+// ============================================
+// GOOGLE MAPS MODAL INTEGRATION
+// ============================================
+function initGoogleMapsModal() {
+    const mapsLink = document.getElementById('googleMapsLink');
+    const mapsModal = document.getElementById('googleMapsModal');
+    const mapsFrame = document.getElementById('googleMapsFrame');
+    const getDirectionsBtn = document.getElementById('getDirectionsBtn');
+    const DEST_COORDS = '6.1415,6.7889';
+    const DEST_ADDRESS = encodeURIComponent('65 Venn Road South, Odoakpu Onitsha, Anambra State, Nigeria');
+    const MAP_URL = `https://maps.google.com/maps?q=Phanic%2BComputer%2BHub%2B(%2BEpiphanian)%2B65%2BVenn%2BRoad%2BSouth%2BOdoakpu%2BOnitsha%2BAnambra%2BState%2B&sll=${DEST_COORDS}`;
+
+    if (mapsFrame && !mapsFrame.getAttribute('src')) {
+        mapsFrame.setAttribute('src', MAP_URL);
+    }
+
+    if (mapsLink) {
+        mapsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (mapsModal) {
+                mapsModal.classList.add('active');
+                mapsModal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                // ensure iframe src is set (lazy-load)
+                if (mapsFrame && !mapsFrame.getAttribute('src')) mapsFrame.setAttribute('src', MAP_URL);
+            }
+        });
+    }
+
+    if (getDirectionsBtn) {
+        getDirectionsBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            getDirectionsBtn.disabled = true;
+            const originalText = getDirectionsBtn.textContent;
+            getDirectionsBtn.textContent = 'Locating...';
+
+            function openDirections(origin) {
+                let url = '';
+                if (origin) {
+                    url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${DEST_COORDS}&travelmode=driving`;
+                } else {
+                    // fallback: open directions page with destination only
+                    url = `https://www.google.com/maps/dir/?api=1&destination=${DEST_COORDS}`;
+                }
+                window.open(url, '_blank');
+                getDirectionsBtn.textContent = originalText;
+                getDirectionsBtn.disabled = false;
+            }
+
+            if (!('geolocation' in navigator)) {
+                showToast('Geolocation not available in your browser.', 'error');
+                openDirections(null);
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const origin = `${pos.coords.latitude},${pos.coords.longitude}`;
+                showToast('Opening directions in Google Maps...', 'info');
+                openDirections(origin);
+            }, (err) => {
+                showToast('Could not determine your location. Opening directions page.', 'info');
+                openDirections(null);
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        });
+    }
 }
     // ============================================
     // HERO VIDEO (16:9 Responsive Wrapper)
@@ -1342,9 +1440,9 @@ function initHeroVideo() {
         if (!title) return;
 
         const slides = [
+            { line1: 'Build Strong', line2: 'Character' },
             { line1: 'Master Digital', line2: 'Skills' },
-            { line1: 'Learn Web', line2: 'Development' },
-            { line1: 'Design Your', line2: 'Future' }
+            { line1: 'Transform Your', line2: 'Future' }
         ];
 
         let currentSlide = 0;
@@ -1390,6 +1488,59 @@ function initHeroVideo() {
     }
 
     // ============================================
+    // FLOATING NAV (TOP / BOTTOM) BUTTONS
+    // ============================================
+    function initNavButtons() {
+        const topBtn = document.getElementById('scrollToTopBtn');
+        const nextBtn = document.getElementById('scrollToNextBtn');
+        if (!topBtn || !nextBtn) return;
+
+        const SHOW_THRESHOLD = 200;
+
+        function getNextSection() {
+            const sections = Array.from(document.querySelectorAll('section[id]'));
+            const currentPosition = window.scrollY + window.innerHeight * 0.5;
+            return sections.find((section) => section.offsetTop > currentPosition) || sections[sections.length - 1] || null;
+        }
+
+        function updateVisibility() {
+            const scrolled = window.scrollY || document.documentElement.scrollTop;
+            if (scrolled > SHOW_THRESHOLD) {
+                topBtn.classList.add('show');
+                nextBtn.classList.add('show');
+            } else {
+                topBtn.classList.remove('show');
+                nextBtn.classList.remove('show');
+            }
+        }
+
+        // Smooth scroll handlers
+        topBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            topBtn.blur();
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const nextSection = getNextSection();
+            if (nextSection && nextSection.offsetTop > window.scrollY + 10) {
+                nextSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+            }
+            nextBtn.blur();
+        });
+
+        // Update on scroll/resize
+        window.addEventListener('scroll', updateVisibility, { passive: true });
+        window.addEventListener('resize', updateVisibility);
+
+        // initial state
+        updateVisibility();
+    }
+
+    // ============================================
     // DOCUMENT READY - INITIALIZE EVERYTHING
     // ============================================
     function init() {
@@ -1406,8 +1557,10 @@ function initHeroVideo() {
         initCourseModals();
         initReviewsCarousel();
         initOtherModals();
+        initGoogleMapsModal();
         initStatsCounter();
         initAOS();
+        initNavButtons();
         initClickOutside();
         initHeroSlideshow();
         initUserMenuLinks();
@@ -1438,39 +1591,81 @@ function initReviewExpand() {
 
         const shortened = fullText.slice(0, MAX_LENGTH).trimEnd() + '…';
 
-        const textSpan = document.createElement('span');
-        textSpan.className = 'review-text-content';
-        textSpan.textContent = shortened;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'review-read-more';
-        btn.setAttribute('aria-expanded', 'false');
-        btn.textContent = 'Read more';
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'review-text-wrapper';
-        wrapper.append(textSpan, btn);
-
         p.textContent = '';
-        p.appendChild(wrapper);
-        p.classList.remove('expanded');
+        p.textContent = shortened;
+        p.style.cursor = 'pointer';
+        p.setAttribute('aria-expanded', 'false');
+        p.classList.add('expandable-review');
 
-        btn.addEventListener('click', (e) => {
+        p.addEventListener('click', (e) => {
             e.stopPropagation();
-            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            const isExpanded = p.getAttribute('aria-expanded') === 'true';
 
             if (isExpanded) {
-                textSpan.textContent = shortened;
+                p.textContent = shortened;
                 p.classList.remove('expanded');
-                btn.textContent = 'Read more';
-                btn.setAttribute('aria-expanded', 'false');
+                p.setAttribute('aria-expanded', 'false');
             } else {
-                textSpan.textContent = fullText;
+                p.textContent = fullText;
                 p.classList.add('expanded');
-                btn.textContent = 'Read less';
-                btn.setAttribute('aria-expanded', 'true');
+                p.setAttribute('aria-expanded', 'true');
             }
         });
     });
+}
+
+/* ============================================
+   REMOTE VERIFY MODAL SNIPPET
+   Copy this to phanicglobal.com to show confirmation when scanning the QR code.
+============================================ */
+function attachVerifyModalSnippet() {
+  if (typeof window === 'undefined') return;
+  const params = new URLSearchParams(location.search);
+  if (params.get('verify') !== 'student') return;
+
+  const studentName = decodeURIComponent(params.get('name') || 'Unknown Student');
+  const studentId = decodeURIComponent(params.get('sid') || 'Unknown ID');
+
+  const overlay = document.createElement('div');
+  overlay.id = 'verifyOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(5px);z-index:9998;';
+
+  const modal = document.createElement('div');
+  modal.id = 'verifyModal';
+  modal.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:2.5rem;width:90%;max-width:420px;z-index:9999;box-shadow:0 25px 50px rgba(0,0,0,0.3);text-align:center;font-family:Satoshi,Inter,sans-serif;';
+  modal.innerHTML = `
+    <div style="width:64px;height:64px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;color:#059669;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:0.85rem;color:#111827;">Student Verified</h3>
+    <p style="font-size:1rem;line-height:1.75;color:#374151;margin-bottom:1.75rem;">
+      <strong style="color:#111827;">${studentName}</strong><br />
+      ID <strong style="color:#b91c3c;">${studentId}</strong><br />
+      is a bonafide student of <strong>Phanic Computer Hub</strong>.
+    </p>
+    <button id="closeVerify" style="padding:0.9rem 1.75rem;background:linear-gradient(135deg,#9e1b32,#b91c3c);color:#fff;border:none;border-radius:14px;font-weight:700;font-size:0.95rem;cursor:pointer;">Close</button>
+  `;
+
+  document.body.appendChild(overlay);
+  document.body.appendChild(modal);
+  document.getElementById('closeVerify').onclick = () => {
+    overlay.remove();
+    modal.remove();
+    window.history.replaceState({}, '', location.pathname);
+  };
+}
+
+document.addEventListener('DOMContentLoaded', attachVerifyModalSnippet);
+
+function generateQR() {
+  els.qrBox.innerHTML = '';
+  const url = buildVerifyUrl();
+  currentQR = new QRCode(els.qrBox, {
+    text: url,
+    width: 120,
+    height: 120,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H,
+  });
 }

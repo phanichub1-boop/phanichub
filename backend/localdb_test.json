@@ -1,0 +1,35 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "first_name": "Auto",
+      "last_name": "Tester",
+      "email": "autotest+local@example.com",
+      "password_hash": "$2a$10$5JZ1w4MJoH8tzJqHy9iaaO4/xEYOBa7OIjFbujKVD.d1a4Rqq2iI2",
+      "google_id": null,
+      "phone": null,
+      "auth_method": "local",
+      "created_at": "2026-05-26T16:06:02.520Z",
+      "updated_at": "2026-05-26T16:06:26.532Z",
+      "last_login": "2026-05-26T16:06:26.532Z",
+      "is_active": true
+    },
+    {
+      "id": 2,
+      "first_name": "Emeka",
+      "last_name": "Alifo",
+      "email": "alifojohnson23@gmail.com",
+      "password_hash": "$2a$10$Eph0GQR./hJVtQget.eqJeZ8Uv87N1x1NyE5j1Vg56R3ggKw9U0ZO",
+      "google_id": null,
+      "phone": "08147480937",
+      "auth_method": "local",
+      "created_at": "2026-05-26T16:27:09.500Z",
+      "updated_at": "2026-05-26T16:27:09.500Z",
+      "last_login": null,
+      "is_active": true
+    }
+  ],
+  "cart_items": [],
+  "orders": [],
+  "order_items": []
+}

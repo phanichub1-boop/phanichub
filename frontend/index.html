@@ -2,38 +2,158 @@
 <html lang="en" data-theme="light">
 
 <head>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RM2RXLT2BQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-RM2RXLT2BQ');
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>
-    Phanic Computer Hub - Digital Skills Training in Nigeria | Graphics, Web
-    Dev, AI & More
-  </title>
-  <meta name="description"
-    content="Phanic Computer Hub offers practical digital skills training in Nigeria. Courses include Graphics Design, Web Development, AI Mastery, UI/UX, Video Editing & more. Online & physical classes available. 1000+ students trained." />
-  <meta name="keywords"
-    content="best computer training Nigeria, best computer training Onitsha, Robotics Process Automation (RPA)  digital skills Anambra, graphics design course Nigeria, web development training, AI mastery course, UI UX design Nigeria, video editing course, online computer classes Nigeria, tech school Anambra, Phanic Computer Hub, frontend development, fullstack development, social media marketing, knowledge monetization, no-code web design, basic computer training" />
-  <meta name="author" content="Phanic Computer Hub" />
+  <title>Learn Tech in Onitsha & Nigeria — Graphics Design, Web Dev, AI | Phanic</title>
+  <meta name="description" content="Phanic Computer Hub (Onitsha, Nigeria) offers hands-on courses in Graphics Design, Web Development, UI/UX, AI, Video Editing and more — online & in-person. Practical projects, certificates, and local support for learners in Onitsha, Anambra and across Nigeria." />
+  <link rel="canonical" href="https://phanicglobal.com/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="Phanic Computer Hub - Digital Skills Training in Nigeria" />
+  <!-- Hreflang for primary locale(s) -->
+  <link rel="alternate" href="https://phanicglobal.com/" hreflang="en" />
+  <link rel="alternate" href="https://phanicglobal.com/" hreflang="en-NG" />
+  <link rel="alternate" href="https://phanicglobal.com/" hreflang="x-default" />
+  <meta name="keywords"
+    content="learn tech Onitsha, graphics design course Nigeria, web development training, AI mastery course, UI UX design Nigeria, video editing course, online computer classes Nigeria, tech school Anambra, Phanic Computer Hub, frontend development, fullstack development, social media marketing, no-code web design" />
+  <meta name="author" content="Phanic Computer Hub" />
+  <meta property="og:title" content="Learn Tech in Onitsha & Nigeria — Graphics Design, Web Dev, AI | Phanic" />
   <meta property="og:description"
-    content="Learn Graphics Design, Web Development, AI Mastery & more. Online & physical classes. 1000+ students trained." />
+    content="Phanic Computer Hub offers hands-on Graphics Design, Web Development, UI/UX, AI, and Video Editing training in Onitsha and across Nigeria." />
+  <meta property="og:site_name" content="Phanic Computer Hub" />
+  <meta property="og:locale" content="en_NG" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://phaniccomputerhub.com" />
-  <meta property="og:image" content="assets/images/logo" />
+  <meta property="og:url" content="https://phanicglobal.com/" />
+  <meta property="og:image" content="https://phanicglobal.com/assets/images/Logoa.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Phanic Computer Hub - Digital Skills Nigeria" />
+  <meta name="twitter:title" content="Learn Tech in Onitsha & Nigeria — Graphics Design, Web Dev, AI | Phanic" />
   <meta name="twitter:description"
-    content="Practical digital skills training in Nigeria. Graphics, Web Dev, AI, UI/UX & more." />
+    content="Phanic Computer Hub offers hands-on Graphics Design, Web Development, UI/UX, AI, and Video Editing training in Onitsha and across Nigeria." />
+  <meta name="twitter:image" content="https://phanicglobal.com/assets/images/Logoa.png" />
+  <meta name="twitter:site" content="@phaniccomputerhub" />
   <link rel="icon" href="assets/images/Logoa.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <base target="_blank" />
+
+  <!-- Floating navigation buttons styles -->
+  <style>
+    /* Floating nav buttons */
+    .nav-float-container { position: fixed; left: 50%; right: auto; bottom: 5.25rem; display:flex; flex-direction:row; gap:0.5rem; z-index: 10001; align-items:center; transform: translateX(-50%); }
+    .nav-float { width:40px; height:40px; border-radius:14px; background: var(--primary); color:white; display:flex; align-items:center; justify-content:center; box-shadow: 0 14px 28px rgba(0,0,0,0.18); border:none; cursor:pointer; opacity:0; transform: translateY(12px); transition: opacity 0.22s ease, transform 0.22s ease, background 0.22s ease; pointer-events:none; position:relative; }
+    .nav-float.show { opacity:1; transform: translateY(0); pointer-events:auto; }
+    .nav-float:focus { outline: 3px solid rgba(255,255,255,0.18); outline-offset: 3px; }
+    .nav-float svg { width:20px; height:20px; }
+    .nav-float span { position:absolute; right: calc(100% + 0.6rem); top: 50%; transform: translateY(-50%); background: rgba(15,23,42,0.96); color: #fff; padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.78rem; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s ease; pointer-events:none; }
+    .nav-float:hover { transform: translateY(-2px); background: var(--primary); }
+    .nav-float:hover span { opacity: 1; visibility: visible; }
+    .nav-float--secondary { background: rgba(255,255,255,0.10); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.16); }
+    .nav-float--secondary svg { stroke: currentColor; }
+    @media (max-width:600px) { .nav-float-container { right: 0.75rem; bottom: 4rem; } .nav-float { width:42px; height:42px; } .nav-float span { right: calc(100% + 0.45rem); font-size:0.72rem; } }
+  </style>
 
   <!-- Google OAuth -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Structured data: Organization, LocalBusiness/EducationalOrganization, Courses, Website -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Phanic Computer Hub",
+        "url": "https://phanicglobal.com/",
+        "logo": "https://phanicglobal.com/assets/images/Logoa.png",
+        "sameAs": [
+          "https://www.facebook.com/profile.php?id=61554338829395",
+          "https://www.tiktok.com/@phaniccomputeracademy",
+          "https://www.youtube.com/@phaniccomputerhub1",
+          "https://www.instagram.com/phaniccomputerhub"
+        ],
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "reviewCount": "500"
+        }
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "Phanic Computer Hub",
+        "url": "https://phanicglobal.com/",
+        "telephone": "+2348108270154",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "65 Venn Road South, Odoakpu Onitsha",
+          "addressLocality": "Onitsha",
+          "addressRegion": "Anambra",
+          "addressCountry": "NG"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 6.1415,
+          "longitude": 6.7889
+        }
+      },
+      {
+        "@type": "WebSite",
+        "url": "https://phanicglobal.com/",
+        "name": "Phanic Computer Hub",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://phanicglobal.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "ItemList",
+        "itemListElement": [
+          { "@type": "Course", "name": "Graphics Design", "description": "Graphics Design course covering Photoshop, Illustrator, Canva and practical projects.", "url": "https://phanicglobal.com/#graphics-design", "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "reviewCount": "120" } },
+          { "@type": "Course", "name": "Web Development", "description": "Frontend and fullstack web development: HTML, CSS, JavaScript, React and backend basics.", "url": "https://phanicglobal.com/#frontend-dev", "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "180" } },
+          { "@type": "Course", "name": "UI/UX Design", "description": "User interface and experience design with Figma, prototyping and design systems.", "url": "https://phanicglobal.com/#ui-ux", "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.7", "reviewCount": "80" } },
+          { "@type": "Course", "name": "AI Mastery", "description": "AI tools, prompt engineering, automation and practical AI workflows.", "url": "https://phanicglobal.com/#ai-mastery", "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "60" } }
+        ]
+      },
+      {
+        "@type": "Review",
+        "author": { "@type": "Person", "name": "Adim Chioma Joy" },
+        "datePublished": "2026-03-01",
+        "reviewBody": "Practical, hands-on training — instructors are patient and knowledgeable.",
+        "reviewRating": { "@type": "Rating", "ratingValue": 5 }
+      },
+      {
+        "@type": "Review",
+        "author": { "@type": "Person", "name": "Nwanya Chukwuemeka Gabriel" },
+        "datePublished": "2026-03-01",
+        "reviewBody": "Great practical approach, improved my skills and confidence.",
+        "reviewRating": { "@type": "Rating", "ratingValue": 5 }
+      }
+    ]
+  }
+  </script>
+  <!-- Breadcrumb structured data to help search engines show site navigation -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://phanicglobal.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Courses", "item": "https://phanicglobal.com/#courses" },
+      { "@type": "ListItem", "position": 3, "name": "Apply", "item": "https://phanicglobal.com/#apply" }
+    ]
+  }
+  </script>
 </head>
 
 <body>
@@ -399,9 +519,9 @@
       </a>
 
       <ul class="nav-links" id="navLinks">
-        <li><a href="#home" class="nav-link active">Home</a></li>
-        <li><a href="#about" class="nav-link">About</a></li>
-        <li><a href="#courses" class="nav-link">Courses</a></li>
+        <li><a href="#home" class="nav-link active" title="Home — Phanic Computer Hub">Home</a></li>
+        <li><a href="#about" class="nav-link" title="About Phanic Computer Hub — Onitsha, Nigeria">About</a></li>
+        <li><a href="#courses" class="nav-link" title="Courses — Graphics Design, Web Development, AI">Courses</a></li>
         <li class="dropdown">
           <a href="#" class="nav-link dropdown-toggle">
             Phanic Students
@@ -416,7 +536,7 @@
           </ul>
         </li>
         <!-- <li><a href="#reviews" class="nav-link">Reviews</a></li> -->
-        <li><a href="#apply" class="nav-link btn-nav">Apply Now</a></li>
+        <li><a href="#apply" class="nav-link btn-nav" title="Apply for courses — Phanic Computer Hub">Apply Now</a></li>
         
         <!-- Mobile Menu: Cart and Login -->
         <li class="mobile-menu-divider"></li>
@@ -707,7 +827,7 @@
           </div>
           <h3>Our Vision</h3>
           <p>
-            Our vision is to become a leading digital skills hub that raises
+            Our vision is to be a leading digital skills hub that raises
             competent, disciplined, and value-driven individuals who can
             thrive in the global digital economy. We aspire to build a
             generation of students who combine technical excellence with
@@ -852,10 +972,20 @@
         </p>
       </div>
 
+      <!-- <div class="courses-anchors" style="text-align:center;margin-bottom:1.25rem;">
+        <strong style="display:block;margin-bottom:0.5rem;color:var(--text-muted);">Jump to popular courses:</strong>
+        <nav aria-label="Popular courses">
+          <a href="#basic-computer" style="margin:0 .5rem;color:var(--primary);font-weight:600;">Intro to Computer</a>
+          <a href="#graphics-design" style="margin:0 .5rem;color:var(--primary);font-weight:600;">Graphics Design</a>
+          <a href="#frontend-dev" style="margin:0 .5rem;color:var(--primary);font-weight:600;">Frontend Dev</a>
+          <a href="#ai-mastery" style="margin:0 .5rem;color:var(--primary);font-weight:600;">AI Mastery</a>
+        </nav>
+      </div> -->
+
       <div class="courses-grid">
-        <div class="course-card" data-aos="fade-up" data-aos-delay="0" data-course="basic-computer">
+        <div class="course-card" id="basic-computer" data-aos="fade-up" data-aos-delay="0" data-course="basic-computer">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400" alt="Basic Computer Training"
+            <img src="assets/images/introduction to computer.png" alt="Basic Computer Training"
               loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Beginner</span>
@@ -872,6 +1002,7 @@
               <span class="price-physical" data-price="60000">₦60,000</span>
               <span class="price-online" data-price="40000">₦40,000 online</span>
             </div>
+            <span class="course-duration">3 Months</span>
             <span class="course-link">Click for details →</span>
             <button class="btn btn-cart" data-course="basic-computer" data-name="Introduction to Computer"
               data-physical="60000" data-online="40000">
@@ -885,9 +1016,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="50" data-course="graphics-design">
+        <div class="course-card" id="graphics-design" data-aos="fade-up" data-aos-delay="50" data-course="graphics-design">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400" alt="Graphics Design Course"
+            <img src="assets/images/balazs-ketyi-LPWl2pEVGKc-unsplash.jpg" alt="Graphics Design Course"
               loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Creative</span>
@@ -904,6 +1035,7 @@
               <span class="price-physical" data-price="80000">₦80,000</span>
               <span class="price-online" data-price="50000">₦50,000 online</span>
             </div>
+            <span class="course-duration">3 Months</span>
             <span class="course-link">Click for details →</span>
             <button class="btn btn-cart" data-course="graphics-design" data-name="Graphics Design" data-physical="80000"
               data-online="40000">
@@ -917,28 +1049,29 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="100" data-course="ui-ux">
+        <div class="course-card" id="ui-ux" data-aos="fade-up" data-aos-delay="100" data-course="ui-ux">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1561070791-36c11767b26a?w=400" alt="UI/UX Design Course"
+            <img src="assets/images/mario-gogh-UF5Kdm764RE-unsplash.jpg" alt="UI/UX Design Course"
               loading="lazy" />
             <div class="course-overlay"></div>
-            <span class="course-badge">Design</span>
+            <span class="course
+            </button>-badge">Design</span>
             <button class="course-play-btn" aria-label="View course details">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-            </button>
           </div>
           <div class="course-content">
             <h4>UI/UX Design</h4>
             <p>Learn user interface and experience design using Figma, prototyping, and design systems.</p>
             <div class="course-price">
-              <span class="price-physical" data-price="100000">₦100,000</span>
-              <span class="price-online" data-price="60000">₦60,000 online</span>
+              <span class="price-physical" data-price="200000">₦200,000</span>
+              <span class="price-online" data-price="100000">₦100,000 online</span>
             </div>
+            <span class="course-duration">3 Months</span>
             <span class="course-link">Click for details →</span>
-            <button class="btn btn-cart" data-course="ui-ux" data-name="UI/UX Design" data-physical="100000"
-              data-online="60000">
+            <button class="btn btn-cart" data-course="ui-ux" data-name="UI/UX Design" data-physical="200000"
+              data-online="100000">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
@@ -949,9 +1082,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="150" data-course="ai-mastery">
+        <div class="course-card" id="ai-mastery" data-aos="fade-up" data-aos-delay="150" data-course="ai-mastery">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400" alt="AI Mastery Course"
+            <img src="assets/images/uipath automation.png" alt="AI Mastery Course"
               loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Advanced</span>
@@ -968,7 +1101,7 @@
               <span class="price-physical" data-price="150000">₦150,000</span>
               <span class="price-online" data-price="100000">₦100,000 online</span>
             </div>
-            <span class="course-duration">1 Month</span>
+            <span class="course-duration">2 Months</span>
             <span class="course-link">Click for details →</span>
             <button class="btn btn-cart" data-course="ai-mastery" data-name="AI Mastery" data-physical="150000"
               data-online="100000">
@@ -982,10 +1115,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="200" data-course="video-editing">
+        <div class="course-card" id="video-editing" data-aos="fade-up" data-aos-delay="200" data-course="video-editing">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=400"
-              alt="Mobile Video Editing Course" loading="lazy" />
+            <img src="assets/images/peter-stumpf-FhZEpxtTI_Y-unsplash.jpg" alt="Mobile Video Editing Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Content</span>
             <button class="course-play-btn" aria-label="View course details">
@@ -995,7 +1127,7 @@
             </button>
           </div>
           <div class="course-content">
-            <h4>Mobile Video Editing</h4>
+            <h4>Video Editing</h4>
             <p>Create professional videos using mobile apps. Perfect for content creators and social media managers.</p>
             <div class="course-price">
               <span class="price-physical" data-price="50000">₦50,000</span>
@@ -1015,10 +1147,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="250" data-course="knowledge-money">
+        <div class="course-card" id="knowledge-money" data-aos="fade-up" data-aos-delay="250" data-course="knowledge-money">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400" alt="Knowledge Money Course"
-              loading="lazy" />
+            <img src="assets/images/knownledge money.png" alt="Knowledge Money Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Business</span>
             <button class="course-play-btn" aria-label="View course details">
@@ -1048,9 +1179,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="300" data-course="social-media">
+        <div class="course-card" id="social-media" data-aos="fade-up" data-aos-delay="300" data-course="social-media">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400"
+            <img src="assets/images/mariia-shalabaieva-HBkpnDVc_Ic-unsplash.jpg"
               alt="Social Media Marketing Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Marketing</span>
@@ -1064,12 +1195,13 @@
             <h4>Social Media Marketing</h4>
             <p>Master social media strategy, content creation, advertising, and analytics across all platforms.</p>
             <div class="course-price">
-              <span class="price-physical" data-price="50000">₦50,000</span>
-              <span class="price-online" data-price="30000">₦30,000 online</span>
+              <span class="price-physical" data-price="80000">₦80,000</span>
+              <span class="price-online" data-price="50000">₦50,000 online</span>
             </div>
+            <span class="course-duration">1 Month</span>
             <span class="course-link">Click for details →</span>
             <button class="btn btn-cart" data-course="social-media" data-name="Social Media Marketing"
-              data-physical="50000" data-online="30000">
+              data-physical="80000" data-online="50000">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
@@ -1080,9 +1212,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="350" data-course="web-design-nocode">
+        <div class="course-card" id="web-design-nocode" data-aos="fade-up" data-aos-delay="350" data-course="web-design-nocode">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=400"
+            <img src="assets/images/wordpress.png"
               alt="Web Design No Coding Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">No-Code</span>
@@ -1113,9 +1245,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="400" data-course="frontend-dev">
+        <div class="course-card" id="frontend-dev" data-aos="fade-up" data-aos-delay="400" data-course="frontend-dev">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400"
+            <img src="assets/images/luca-bravo-XJXWbfSo2f0-unsplash-1.png"
               alt="Frontend Development Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Coding</span>
@@ -1146,9 +1278,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="450" data-course="fullstack-dev">
+        <div class="course-card" id="fullstack-dev" data-aos="fade-up" data-aos-delay="450" data-course="fullstack-dev">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400"
+            <img src="assets/images/oskar-yildiz-gy08FXeM2L4-unsplash.jpg"
               alt="Fullstack Development Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Advanced</span>
@@ -1180,9 +1312,9 @@
           </div>
         </div>
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="450" data-course="mobile-app-dev">
+        <div class="course-card" id="mobile-app-dev" data-aos="fade-up" data-aos-delay="450" data-course="mobile-app-dev">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400"
+            <img src="assets/images/niclas-illg-FJ5e_2f96h4-unsplash.jpg"
               alt="Fullstack Development Course" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Advanced</span>
@@ -1215,9 +1347,9 @@
         </div>
 
 
-        <div class="course-card" data-aos="fade-up" data-aos-delay="450" data-course="fullstack-dev">
+        <div class="course-card" id="content-creation" data-aos="fade-up" data-aos-delay="450" data-course="content-creation">
           <div class="course-image">
-            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400"
+            <img src="assets/images/Content.png"
               alt="Content Creation" loading="lazy" />
             <div class="course-overlay"></div>
             <span class="course-badge">Advanced</span>
@@ -1235,7 +1367,7 @@
               <span class="price-physical" data-price="100000">₦100,000</span>
               <span class="price-online" data-price="60000">₦60,000 online</span>
             </div>
-            <span class="course-duration">6 Months</span>
+            <span class="course-duration">2 Months</span>
             <span class="course-link">Click for details →</span>
             <button class="btn btn-cart" data-course="content-creation" data-name="Content Creation"
               data-physical="100000" data-online="60000">
@@ -1553,6 +1685,11 @@
             nurturing strong moral values and discipline for the modern
             digital economy.
           </p>
+          <p style="margin-top:0.75rem;color:var(--text-secondary);font-size:0.95rem;">
+            Serving Onitsha, Anambra State and learners across Nigeria —
+            Graphics Design, Web Development, UI/UX, AI, Video Editing
+            and more.
+          </p>
           <div class="footer-address">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -1565,11 +1702,11 @@
         <div class="footer-links" data-aos="fade-up" data-aos-delay="100">
           <h5>Quick Links</h5>
           <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#courses">Courses</a></li>
-            <li><a href="#reviews">Reviews</a></li>
-            <li><a href="#apply">Apply Now</a></li>
+            <li><a href="#home" title="Home — Phanic Computer Hub">Home</a></li>
+            <li><a href="#about" title="About Phanic Computer Hub">About Us</a></li>
+            <li><a href="#courses" title="Our courses — Graphics, Web, UI/UX, AI">Courses</a></li>
+            <li><a href="#reviews" title="Student testimonials and reviews">Reviews</a></li>
+            <li><a href="#apply" title="Apply for training and courses">Apply Now</a></li>
           </ul>
         </div>
 
@@ -1691,6 +1828,19 @@
   <!-- ============================================
          FLOATING WHATSAPP BUTTON
          ============================================ -->
+  <!-- Floating page navigation buttons -->
+  <div class="nav-float-container" aria-hidden="false">
+    <button id="scrollToTopBtn" class="nav-float" aria-label="Scroll to top" title="Back to top">
+      <span>Back to top</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
+
+    <button id="scrollToNextBtn" class="nav-float nav-float--secondary" aria-label="Scroll to next section" title="Next section">
+      <span>Next section</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+  </div>
+
   <a href="https://wa.me/message/EZDZ2S32MBGIE1" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
 
     <img src="assets/images/whatsapp-color-svgrepo-com.svg" alt="whatsapp-color-svg logo">
@@ -1894,6 +2044,10 @@
             width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
             referrerpolicy="no-referrer-when-downgrade" title="Phanic Computer Hub Location"></iframe>
         </div>
+          <p id="mapsPermissionNote" style="margin-top:0.85rem;color:var(--text-muted);font-size:0.95rem;max-width:560px;">
+            Allow location access to get turn-by-turn directions from your current location. If you prefer not to share
+            your location, directions will still open and you can enter a start point manually in Google Maps.
+          </p>
         <button class="btn btn-primary btn-full" id="getDirectionsBtn" style="margin-top:1rem;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"></circle>
@@ -1911,6 +2065,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="script.js"></script>
+  <script> (function(){ const p = new URLSearchParams(location.search); if (p.get('verify') !== 'student') return; const studentName = decodeURIComponent(p.get('name') || 'Unknown Student'); const studentId = decodeURIComponent(p.get('sid') || 'Unknown ID'); const overlay = document.createElement('div'); overlay.id = 'verifyOverlay'; overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(5px);z-index:9998;'; const modal = document.createElement('div'); modal.id = 'verifyModal'; modal.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;padding:1.5rem;max-width:420px;width:90%;z-index:9999;text-align:center;font-family:Inter,system-ui,sans-serif;'; modal.innerHTML = ` <div style="width:56px;height:56px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 0.8rem;color:#059669;"> <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> </div> <h3 style="margin:0 0 .6rem;font-size:1.1rem;">Student Verified</h3> <p style="margin:0 0 1rem;color:#374151;"> <strong style="color:#111827;">${studentName}</strong><br/> ID <strong style="color:#b91c3c;">${studentId}</strong><br/> is a bonafide student of Phanic Computer Hub. </p> <button id="closeVerify" style="padding:.6rem 1rem;background:linear-gradient(135deg,#9e1b32,#b91c3c);color:#fff;border:none;border-radius:10px;cursor:pointer;">Close</button> `; document.body.appendChild(overlay); document.body.appendChild(modal); document.getElementById('closeVerify').onclick = () => { overlay.remove(); modal.remove(); window.history.replaceState({},'',location.pathname); }; })(); </script>
 </body>
 
 </html>

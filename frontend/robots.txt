@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://phanicglobal.com/sitemap.xml
+
+# Crawl-delay and other directives can be added if needed
