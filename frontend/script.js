@@ -115,6 +115,8 @@
         const navbar = document.getElementById('navbar');
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const navLinks = document.getElementById('navLinks');
+        const mobileCartToggle = document.getElementById('mobileCartToggle');
+        const mobileAuthToggle = document.getElementById('mobileAuthToggle');
 
         // Scroll effect
         window.addEventListener('scroll', () => {
@@ -138,6 +140,36 @@
                     mobileMenuBtn.classList.remove('active');
                     navLinks.classList.remove('active');
                 });
+            });
+        }
+
+        // Mobile cart toggle
+        if (mobileCartToggle) {
+            mobileCartToggle.addEventListener('click', () => {
+                const cartSidebar = document.getElementById('cartSidebar');
+                const cartOverlay = document.getElementById('cartOverlay');
+                cartSidebar?.classList.add('active');
+                cartOverlay?.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                mobileMenuBtn?.classList.remove('active');
+                navLinks?.classList.remove('active');
+                renderCart();
+            });
+        }
+
+        // Mobile auth toggle
+        if (mobileAuthToggle) {
+            mobileAuthToggle.addEventListener('click', () => {
+                const authModal = document.getElementById('authModal');
+                if (state.user) {
+                    document.getElementById('userMenuDropdown')?.classList.toggle('active');
+                } else {
+                    authModal?.classList.add('active');
+                    authModal?.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                    mobileMenuBtn?.classList.remove('active');
+                    navLinks?.classList.remove('active');
+                }
             });
         }
 
@@ -634,10 +666,15 @@
 
     function updateCartBadge() {
         const badge = document.getElementById('cartBadge');
+        const mobileBadge = document.getElementById('mobileCartBadge');
         const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
         if (badge) {
             badge.textContent = totalItems;
             badge.classList.toggle('active', totalItems > 0);
+        }
+        if (mobileBadge) {
+            mobileBadge.textContent = totalItems;
+            mobileBadge.classList.toggle('active', totalItems > 0);
         }
     }
 
