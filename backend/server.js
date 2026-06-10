@@ -11,7 +11,14 @@ const PORT = process.env.PORT || 3000;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '1032022260073-1vbo2g6lgqpe3qtmj6n9f1ekr9pqv0fe.apps.googleusercontent.com';
 
 // Middleware
-app.use(cors());
+const corsOptions = {
+    origin: process.env.NODE_ENV === 'production'
+        ? ['https://phanicglobal.com', 'https://www.phanicglobal.com']
+        : ['http://localhost:3000', 'http://localhost:8000', 'http://127.0.0.1:3000'],
+    credentials: true,
+    optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Database selection (mysql or sqlite)

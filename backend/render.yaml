@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: phanichub-backend
+    runtime: node
+    region: ohio
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DB_TYPE
+        value: mysql
+      - key: DB_HOST
+        fromDatabase:
+          name: phanichub-db
+          property: host
+      - key: DB_USER
+        fromDatabase:
+          name: phanichub-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: phanichub-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: phanichub-db
+          property: database
+
+databases:
+  - name: phanichub-db
+    databaseName: phanichub
+    user: phanichub_user
+    region: ohio
+    plan: free

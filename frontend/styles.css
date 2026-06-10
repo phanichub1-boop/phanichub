@@ -1913,7 +1913,7 @@ hr { color: var(--border-light); }
     max-width: 600px;
     margin: 0 auto 4rem;
 }
-,
+
 .section-header.light .section-title,
 .section-header.light .section-subtitle { color: white; }
 
@@ -3190,6 +3190,7 @@ hr { color: var(--border-light); }
 }
 .review-carousel-text.expanded {
     -webkit-line-clamp: initial;
+    line-clamp: initial;
 }
 
 @media (max-width: 768px) {

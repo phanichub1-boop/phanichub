@@ -1,0 +1,38 @@
+[
+  {
+    "key": "basic-computer",
+    "title": "Introduction to Computer — Basic Computer Training in Onitsha | Phanic",
+    "description": "Learn essential computer skills, MS Office, and internet fundamentals. Practical classes in Onitsha and online. Enroll at Phanic Computer Hub.",
+    "url": "https://phanicglobal.com/#basic-computer"
+  },
+  {
+    "key": "graphics-design",
+    "title": "Graphics Design Course in Onitsha — Photoshop & Illustrator | Phanic",
+    "description": "Master graphics design, color theory, and industry tools (Photoshop, Illustrator). Hands-on projects and portfolio-building. Located in Onitsha, Nigeria.",
+    "url": "https://phanicglobal.com/#graphics-design"
+  },
+  {
+    "key": "ui-ux",
+    "title": "UI/UX Design Course — Figma & Prototyping in Onitsha | Phanic",
+    "description": "Learn user interface and experience design with practical workflows, prototyping, and accessibility. Online & in-person classes in Onitsha.",
+    "url": "https://phanicglobal.com/#ui-ux"
+  },
+  {
+    "key": "ai-mastery",
+    "title": "AI Mastery Course — Prompt Engineering & Automation | Phanic",
+    "description": "Explore AI tools, prompt engineering, automation, and practical AI workflows for creators and businesses. Join our AI Mastery course in Onitsha or online.",
+    "url": "https://phanicglobal.com/#ai-mastery"
+  },
+  {
+    "key": "frontend-dev",
+    "title": "Frontend Web Development — HTML, CSS, JS & React | Phanic",
+    "description": "Become a frontend developer: HTML5, CSS3, JavaScript ES6+, React and responsive design. Hands-on projects, portfolio-ready coursework in Onitsha.",
+    "url": "https://phanicglobal.com/#frontend-dev"
+  },
+  {
+    "key": "fullstack-dev",
+    "title": "Fullstack Web Development — MERN & Deployment | Phanic",
+    "description": "Complete web development with frontend, backend (Node.js/Express), databases, and deployment. Intensive bootcamp in Onitsha and online options.",
+    "url": "https://phanicglobal.com/#fullstack-dev"
+  }
+]
