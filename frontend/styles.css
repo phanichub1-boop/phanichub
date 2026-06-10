@@ -2047,7 +2047,7 @@ hr { color: var(--border-light); }
 /* Courses Section */
 .courses-section {
     padding: var(--section-padding) 0;
-    background: var(--gradient-hero);
+    background: rgb(255, 187, 187);
     position: relative;
 }
 

@@ -126,9 +126,39 @@ SSL:
 
 ---
 
+## PM2 ecosystem and deploy script
+
+I added `ecosystem.config.js` and `deploy.sh` to help deploy on a Linux VPS (Namecheap VPS, DigitalOcean, etc.).
+
+- `ecosystem.config.js`: PM2 config to run `server.js` in production.
+- `deploy.sh`: a simple script that pulls the latest code, installs dependencies, and reloads with PM2.
+
+Usage example (on the server):
+
+```bash
+# clone repo (first time)
+sudo mkdir -p /var/www/phanichub
+sudo chown $USER:$USER /var/www/phanichub
+git clone <your-repo-url> /var/www/phanichub
+cd /var/www/phanichub/backend
+npm install
+npm install -g pm2
+pm2 start ecosystem.config.js --env production
+pm2 save
+```
+
+To deploy updates:
+
+```bash
+# on the server inside /var/www/phanichub/backend
+./deploy.sh
+```
+
+---
+
 If you'd like, I can:
 - Add a small admin web page to view/edit `localdb.xlsx` users
 - Add full Excel-based cart/order sheets
-- Prepare a simple `pm2` ecosystem file and a short deployment script for your server
+- Walk you through the Namecheap DNS and server setup steps interactively
 
-Tell me which of the above you'd like me to do next.
+Tell me which you'd like next.
